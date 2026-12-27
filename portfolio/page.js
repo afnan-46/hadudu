@@ -1,3 +1,4 @@
+if (location.host === 'afnan-46.github.io') location.replace('https://hadudu.onrender.com/portfolio/'); // the first address
 // The chant at the top is the reader's breath: it runs down on the way through the page, with one syllable left at home.
 const du = [...document.querySelectorAll('#dom b')];
 let due = false;
