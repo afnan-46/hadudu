@@ -2,16 +2,26 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src wss://hadudu-online.onrender.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src wss://hadudu-online.onrender.com https://hadudu-online.onrender.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>হা-ডু-ডু: দম থাকলে আয়!</title>
-<meta name="description" content="৭টা BOT এর সাথে ৪ বনাম ৪ হাডুডু। ডাউনলোড লাগে না।">
+<meta name="description" content="৪ বনাম ৪ অনলাইন হাডুডু। ডাউনলোড লাগে না, লিংকে ঢুকলেই খেলা।">
 <meta name="author" content="Mohammed Afnan Ahmad Bhuiyan">
+<meta property="og:type" content="website">
+<meta property="og:title" content="হা-ডু-ডু: দম থাকলে আয়!">
+<meta property="og:description" content="৪ বনাম ৪ অনলাইন হাডুডু। ডাউনলোড লাগে না, লিংকে ঢুকলেই খেলা।">
+<meta property="og:url" content="https://afnan-46.github.io/hadudu/">
+<meta property="og:image" content="https://afnan-46.github.io/hadudu/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2b0a24">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="manifest" href="app.webmanifest">
 <link rel="preload" href="fonts/galada.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=54dfa60c">
 </head>
 <body data-screen="load">
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -31,11 +41,17 @@
       <button id="lookR" class="arr" aria-label="পরের চেহারা">›</button>
       <label>তোমার নাম<input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="যেমন: বল্টু"></label>
     </div>
+    <fieldset id="levels"><legend>BOT কেমন?</legend>
+      <label><input type="radio" name="level" value="low"><span>সহজ<small>Low</small></span></label>
+      <label><input type="radio" name="level" value="medium" checked><span>মাঝারি<small>Medium</small></span></label>
+      <label><input type="radio" name="level" value="high"><span>কঠিন<small>High</small></span></label>
+    </fieldset>
     <button id="solo" class="btn big gold"><b>একা খেলি</b><small>Single play · সাথে ৭টা BOT</small></button>
     <button id="multi" class="btn big pink"><b>সবাই মিলে</b><small>Multiplayer · ৪ বনাম ৪ অনলাইন</small></button>
     <div class="foot"><button id="how" class="link">কেমনে খেলে?</button><span id="streak"></span><button id="mute" class="link" aria-pressed="false"></button></div>
-    <p class="credit" lang="en">© 2026 Afnan</p>
+    <nav class="club"><button id="top"><i aria-hidden="true">🏆</i>হপ্তার সেরা</button><button id="acc"><i aria-hidden="true">👤</i><span id="accT">লগইন</span></button><button id="support"><i aria-hidden="true">☕</i>পাশে থাকো</button></nav>
   </section>
+  <a class="maker" href="https://afnan-46.github.io/" target="_blank" rel="noopener"><small>খেলার কারিগর</small><b lang="en">Mohammed Afnan Ahmad Bhuiyan</b><i aria-hidden="true">↗</i></a>
 </main>
 
 <main id="lobby" class="screen">
@@ -53,6 +69,7 @@
   <div id="tags"></div>
   <div id="score"><div class="t0"><strong>পদ্মা</strong><span id="pips0" class="pips"></span><b id="sc0">০</b></div><div class="mid" id="raidNo"></div><div class="t1"><b id="sc1">০</b><span id="pips1" class="pips"></span><strong>মেঘনা</strong></div></div>
   <div id="dom" aria-label="দম"><div id="du"></div></div>
+  <div id="turns" aria-label="রেইডের পালা"></div>
   <div id="grip"><span>ছুটলো</span><div><i id="gripBar"></i></div><span>ধরা</span></div>
   <div id="call" role="status"></div>
   <div id="vs"></div>
@@ -67,24 +84,28 @@
   <section class="board wide">
     <div id="poster"></div>
     <div class="row"><button id="again" class="btn big gold"><b>আবার খেলি</b></button><button id="share" class="btn big pink"><b>শেয়ার দেই</b></button></div>
+    <div id="earn" role="status"></div>
     <div id="stats"></div>
-    <div class="foot"><button id="home2" class="link">‹ শুরুর পাতা</button></div>
+    <div class="foot"><button id="home2" class="link">‹ শুরুর পাতা</button><button id="support2" class="link">☕ পাশে থাকো</button></div>
   </section>
 </main>
 
 <dialog id="help"><div class="board">
-  <h2>তিন লাইনে নিয়ম</h2>
+  <h2>পাঁচ লাইনে নিয়ম</h2>
   <ol>
     <li><b>রেইডার:</b> এক দমে ওদের ঘরে ঢোকো, <em class="a">ছোঁ!</em> চেপে ছোঁও, নিজের ঘরে ফেরো। যত জনরে ছুঁইছ, তত পয়েন্ট।</li>
     <li><b>ডিফেন্ডার:</b> <em class="d">লাফ</em> দিয়ে হাত এড়াও, সুযোগে <em class="a">ধর!</em> একা ধরলে ছুইট্টা যায়, দুইজনে ধরলে আটকায়।</li>
     <li><b>বাকিরা:</b> <em class="a">চিল্লা!</em> চাপলে রেইডারের দম বাড়ে। দল পয়েন্ট পাইলে আউট খেলোয়াড় ফেরে।</li>
+    <li><b>রেইডের পালা:</b> যে সবচেয়ে বেশিক্ষণ রেইডে যায় নাই, সে আগে যায়। বামে তোমার দলের লাইনটা দেখা যায়।</li>
+    <li><b>আউট হইলে:</b> যে আগে আউট হইছে, সে আগে ফেরে। তোমার পালা আউট থাকতে আসলে, ফিরলেই পাইবা।</li>
   </ol>
   <p>তিনবার খালি হাতে ফিরলে আউট। পুরা দল আউট হইলে লোনা, বাড়তি ২ পয়েন্ট।</p>
   <p class="keys">কিবোর্ড: <kbd>W A S D</kbd> দৌড়, <kbd>J</kbd> অ্যাটাক, <kbd>K</kbd> ডিফেন্ড, <kbd>1</kbd>-<kbd>5</kbd> ইমোজি</p>
   <button id="helpOk" class="btn gold"><b>বুঝছি</b></button>
 </div></dialog>
-<div id="toast" role="status"></div>
+<dialog id="panel" aria-labelledby="panelT"><div class="board"><button id="panelX" aria-label="বন্ধ করো">✕</button><div id="panelBody"></div></div></dialog>
+<div id="toast" role="status" popover="manual"></div>
 <div id="net"><div>লাইন গেছে, আবার ধরতেছি…</div></div>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=54dfa60c"></script>
 </body>
 </html>

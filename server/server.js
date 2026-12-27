@@ -2,13 +2,15 @@ import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { TICK, LOOKS, EMOJIS, cleanName } from './engine.js';
 import { Hub } from './room.js';
+import { ReceiptSigner } from './receipt.js';
 
 const GAME = 'https://afnan-46.github.io/hadudu/';
 const ORIGINS = new Set((process.env.ORIGINS ?? 'https://afnan-46.github.io,https://hadudu.onrender.com').split(','));
 const MAX_CONNECTIONS = 200, MAX_PER_ADDRESS = 40; // phones on one mobile network or campus share an address
 const RATE = 60, BURST = 120;                      // messages a second; the game itself sends 30 at most
 
-const hub = new Hub();
+const hub = new Hub(undefined, new ReceiptSigner(process.env.RECEIPT_KEY));
+let leaving = false;
 const perAddress = new Map();
 
 const http = createServer((req, res) => {
@@ -28,7 +30,7 @@ http.on('upgrade', (req, socket, head) => {
   socket.on('error', () => {});
   const address = addressOf(req);
   const no = req.url !== '/ws' ? '404 Not Found' : !ORIGINS.has(req.headers.origin) ? '403 Forbidden'
-    : wss.clients.size >= MAX_CONNECTIONS || (perAddress.get(address) ?? 0) >= MAX_PER_ADDRESS ? '503 Service Unavailable' : '';
+    : leaving || wss.clients.size >= MAX_CONNECTIONS || (perAddress.get(address) ?? 0) >= MAX_PER_ADDRESS ? '503 Service Unavailable' : '';
   if (no) return socket.end(`HTTP/1.1 ${no}\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`);
   wss.handleUpgrade(req, socket, head, ws => connected(ws, address));
 });
@@ -86,6 +88,20 @@ setInterval(() => {
 }, 15);
 setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 20_000);
 
-const stop = () => { for (const ws of wss.clients) ws.close(1012); http.close(); setTimeout(() => process.exit(0), 500); };
-process.on('SIGTERM', stop); process.on('SIGINT', stop);
+// A new version is going out. Lobbies move over at once; running matches get time to finish.
+// Render waits 30 seconds unless its "shutdown delay" is set higher; keep DRAIN_SECONDS a little below that.
+const bye = () => { for (const ws of wss.clients) ws.close(1012); http.close(); setTimeout(() => process.exit(0), 500); };
+const drain = () => {
+  if (leaving) return bye();
+  leaving = true;
+  const end = hub.now() + (Number(process.env.DRAIN_SECONDS) || 25) * 1000;
+  const look = () => {
+    const playing = new Set([...hub.rooms.values()].filter(r => r.playing).flatMap(r => r.players.map(p => p.ws)));
+    if (!playing.size || hub.now() > end) return bye();
+    for (const ws of wss.clients) if (!playing.has(ws)) ws.close(1012);
+    setTimeout(look, 500);
+  };
+  look();
+};
+process.on('SIGTERM', drain); process.on('SIGINT', bye);
 http.listen(process.env.PORT ?? 8080, () => console.log('hadudu server ready'));

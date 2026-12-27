@@ -1,9 +1,10 @@
 import { randomBytes, randomInt } from 'node:crypto';
-import { Match, Bots, makeRoster, SCENES } from './engine.js';
+import { Match, Bots, makeRoster, SCENES, LEVELS } from './engine.js';
+import { ReceiptSigner } from './receipt.js';
 
 export const LIMITS = {
   rooms: 30,          // rooms open at once
-  matches: 6,         // matches running at once (the free server is small)
+  matches: Number(process.env.MATCHES) || 10, // matches running at once (the free server is small; raise it on a paid one)
   rejoin: 60_000,     // a dropped player can come back to a match for this long
   lobbyIdle: 600_000, // lobbies nobody touches are closed, so the server can sleep
   patience: 15_000,   // open rooms: wait this long for players who have not pressed Start
@@ -73,7 +74,7 @@ export class Room {
     this.scene = randomInt(SCENES.length);
     this.roster = makeRoster(this.slots.map(p => p && { name: p.name, look: p.look }));
     this.sim = new Match(this.roster, { scene: this.scene });
-    this.bots = new Bots(this.sim, { skill: .85 });
+    this.bots = new Bots(this.sim, { skill: LEVELS.medium });
     this.events = [];
     for (const p of this.players) { p.resetInput(); if (p.gone) this.sim.players[p.slot].auto = true; else this.sendStart(p); }
     this.snapshot();
@@ -123,7 +124,11 @@ export class Room {
   finish() {
     const report = { t: 'report', ...this.sim.report() };
     this.sim = this.bots = null;
-    for (const p of this.players) { p.ready = false; if (p.gone) p.missed = report; else p.send(report); }
+    for (const p of this.players) {
+      p.ready = false;
+      const mine = { ...report, receipt: this.hub.signer.sign(report, p.slot) };
+      if (p.gone) p.missed = mine; else p.send(mine);
+    }
     this.lobbyChanged();
   }
 
@@ -154,7 +159,7 @@ export class Room {
 }
 
 export class Hub {
-  constructor(now = () => performance.now()) { this.now = now; this.rooms = new Map(); this.tokens = new Map(); }
+  constructor(now = () => performance.now(), signer = new ReceiptSigner()) { this.now = now; this.signer = signer; this.rooms = new Map(); this.tokens = new Map(); }
   get matches() { let n = 0; for (const r of this.rooms.values()) n += r.playing; return n; }
 
   code() { let c; do c = Array.from({ length: 5 }, () => LETTERS[randomInt(LETTERS.length)]).join(''); while (this.rooms.has(c)); return c; }

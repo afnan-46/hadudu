@@ -3,6 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "description": "Real-time match server for Ha-du-du",
   "license": "SEE LICENSE IN ../LICENSE",
   "engines": { "node": ">=20" },
   "scripts": { "start": "node server.js", "test": "node --test" },
