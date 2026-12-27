@@ -26,8 +26,9 @@ Test: `python -m unittest discover -s tests`
 2. **Consoles > Bash**:
    ```
    git clone https://github.com/afnan-46/hadudu.git
-   pip3 install --user -r hadudu/accounts/requirements.txt
+   pip3.13 install --user -r hadudu/accounts/requirements.txt
    ```
+   `3.13` এর জায়গায় সেই version, যেটা ধাপ ৩ এ বাছবা। দুইটা না মিললে Google login চলবে না।
 3. **Web > Add a new web app > Manual configuration >** সবচেয়ে নতুন Python।
 4. **Web > WSGI configuration file** খুলে সব মুছে এইটা (USERNAME আর CLIENT_ID বদলে):
    ```python
@@ -51,7 +52,7 @@ Test: `python -m unittest discover -s tests`
 "Sign in with Google" এর জন্য একটা **OAuth Client ID** লাগে। এটা public, গোপন কিছু না — তাই `build.mjs` আর PythonAnywhere দুই জায়গায় একই id বসে।
 
 1. [console.cloud.google.com](https://console.cloud.google.com/) এ ঢুকে একটা project বানাও।
-2. **APIs & Services > OAuth consent screen**: External, app এর নাম "হা-ডু-ডু", তোমার ইমেইল দিয়ে সেভ। (Testing এ থাকলেও নিজে আর যাদের Test user হিসাবে যোগ করবা তারা ঢুকতে পারবে; সবার জন্য খুলতে "Publish app"।)
+2. **APIs & Services > OAuth consent screen**: External, app এর নাম "হা-ডু-ডু", support email দিয়ে সেভ। **এই ইমেইল player রা দেখতে পারে**, তাই নিজেরটা না দেখাইতে চাইলে game এর জন্য আলাদা একটা Gmail দিয়া পুরা কাজটা করো। (Testing এ থাকলেও নিজে আর যাদের Test user হিসাবে যোগ করবা তারা ঢুকতে পারবে; সবার জন্য খুলতে "Publish app"।)
 3. **APIs & Services > Credentials > Create credentials > OAuth client ID > Web application**।
    - **Authorized JavaScript origins** এ যোগ করো: `https://afnan-46.github.io` (নিজের PC তে টেস্ট করলে `http://localhost:3000`-ও)। Redirect URI লাগবে না।
 4. যে **Client ID** পাবা (`…apps.googleusercontent.com`) সেটা:
