@@ -4,6 +4,7 @@ import os
 import sys
 from pathlib import Path
 
+from hadudu_accounts.google_verify import GoogleVerifier
 from hadudu_accounts.service import AccountService
 from hadudu_accounts.store import Store
 from hadudu_accounts.web import Api
@@ -12,9 +13,12 @@ DATA = Path(os.environ.get("HADUDU_DATA") or Path.home() / "hadudu-data")
 ORIGINS = os.environ.get("ORIGINS", "https://afnan-46.github.io").split(",")
 # PythonAnywhere's own front door sets X-Real-IP, so a player cannot fake it there.
 ADDRESS_HEADER = os.environ.get("ADDRESS_HEADER") or ("HTTP_X_REAL_IP" if "PYTHONANYWHERE_DOMAIN" in os.environ else "")
+# The same client id you put in the game page (build.mjs). Public, not a secret. Empty = Google sign-in off.
+GOOGLE_CLIENT_ID = os.environ.get("GOOGLE_CLIENT_ID", "")
 
 store = Store(DATA / "players.sqlite3")
-application = Api(AccountService(store, receipt_key=os.environ.get("RECEIPT_KEY", "")), ORIGINS, ADDRESS_HEADER)
+service = AccountService(store, receipt_key=os.environ.get("RECEIPT_KEY", ""), google=GoogleVerifier(GOOGLE_CLIENT_ID))
+application = Api(service, ORIGINS, ADDRESS_HEADER)
 
 if __name__ == "__main__":
     if sys.argv[1:] == ["key"]:

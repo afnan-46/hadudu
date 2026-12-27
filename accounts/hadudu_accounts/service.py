@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import re
 import secrets
 import time
 from collections.abc import Callable
@@ -32,12 +33,13 @@ class AccountService:
     # misread proxy header, a shared NAT), so one account cannot be hammered from many addresses. A real login clears both.
     __LIMITS = {
         "signup": (40, 3600), "login-pair": (8, 900), "login-user": (25, 900), "login-address": (200, 900),
-        "recover-user": (10, 3600), "recover-address": (60, 3600),
+        "recover-user": (10, 3600), "recover-address": (60, 3600), "google": (30, 900),
     }
 
-    def __init__(self, store: Store, hasher: PasswordHasher | None = None, receipt_key: str = "", clock: Callable[[], float] = time.time) -> None:
+    def __init__(self, store: Store, hasher: PasswordHasher | None = None, receipt_key: str = "", clock: Callable[[], float] = time.time, google: Any = None) -> None:
         self.__store = store
         self.__hasher = hasher or PasswordHasher()
+        self.__google = google  # a verifier with .verify(token) -> {"sub", "name"}; None when Google sign-in is off
         self.__clock = clock
         with store.work() as work:
             self.__pepper = work.setting("address-pepper").encode()
@@ -92,6 +94,31 @@ class AccountService:
             work.forget_attempts(self.__key("login-pair", f"{user}|{address}"))
             return {"token": self.__new_session(work, player["id"], now), "recovery": recovery, "me": self.__card(player)}
 
+    def sign_in_with_google(self, data: dict[str, Any], address: str) -> dict[str, Any]:
+        """Google vouches for who the player is; we only keep their score. No password of ours is ever involved."""
+        token = data.get("credential")
+        if self.__google is None or not isinstance(token, str) or not token:
+            raise Refused("bad_login", 401)
+        now = self.__now()
+        self.__spend(now, ("google", address))
+        try:
+            who = self.__google.verify(token)
+        except Refused:
+            raise
+        except Exception:
+            raise Refused("bad_login", 401) from None
+        sub = who.get("sub")
+        if not isinstance(sub, str) or not sub:
+            raise Refused("bad_login", 401)
+        name = Checks.name(data.get("name")) or Checks.name(who.get("name"))
+        look = Checks.look(data.get("look"))
+        with self.__store.work() as work:
+            player = work.player_by_google(sub)
+            if not player:  # first time: take the name and face they picked, falling back to the Google name
+                work.add_google_player(sub, self.__fresh_handle(work, name), name or "পালোয়ান", look, now)
+                player = work.player_by_google(sub)
+            return {"token": self.__new_session(work, player["id"], now), "me": self.__card(player)}
+
     def log_out(self, token: str) -> dict[str, Any]:
         with self.__store.work() as work:
             work.end_session(TokenMint.fingerprint(token))
@@ -108,13 +135,14 @@ class AccountService:
             return {"me": self.__card(work.player(player["id"]))}
 
     def delete(self, token: str, data: dict[str, Any]) -> dict[str, Any]:
-        """Removes the player, their results and their sessions for good. Asks for the password again."""
-        password, now = Checks.password(data.get("password")), self.__now()
+        """Removes the player, their results and their sessions for good. A password account must type it again."""
         with self.__store.work() as work:
             player = self.__who(work, token)
-        self.__spend(now, ("login-pair", f"{player['user']}|delete"))
-        if not self.__hasher.verify(password, player["password"]):
-            raise Refused("wrong_login", 401)
+        if player["password"] is not None:  # a Google account has none, and its valid token is proof enough
+            now = self.__now()
+            self.__spend(now, ("login-pair", f"{player['user']}|delete"))
+            if not self.__hasher.verify(Checks.password(data.get("password")), player["password"]):
+                raise Refused("wrong_login", 401)
         with self.__store.work() as work:
             work.remove_player(player["id"])
         return {}
@@ -178,6 +206,15 @@ class AccountService:
                     raise Refused("slow_down", 429)
             for what, who in whats:
                 work.add_attempt(self.__key(what, who), now)
+
+    def __fresh_handle(self, work: Work, name: str) -> str:
+        """A Google player still gets a short @handle, made up from their name so it reads nicely, kept unique."""
+        base = (re.sub(r"[^a-z0-9_]", "", (name or "").lower())[:10] or "khelowar")
+        for _ in range(50):
+            handle = (base + secrets.token_hex(3))[:16]
+            if not work.player_by_user(handle):
+                return handle
+        return ("k" + secrets.token_hex(8))[:16]
 
     def __new_session(self, work: Work, player: int, now: int) -> str:
         token = TokenMint.session()

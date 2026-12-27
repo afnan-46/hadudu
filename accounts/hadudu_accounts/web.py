@@ -30,6 +30,7 @@ class Api:
             ("POST", "/me"): lambda data, token, address: s.dress(token, data),
             ("POST", "/signup"): lambda data, token, address: s.sign_up(data, address),
             ("POST", "/login"): lambda data, token, address: s.log_in(data, address),
+            ("POST", "/google"): lambda data, token, address: s.sign_in_with_google(data, address),
             ("POST", "/recover"): lambda data, token, address: s.recover(data, address),
             ("POST", "/logout"): lambda data, token, address: s.log_out(token),
             ("POST", "/match"): lambda data, token, address: s.add_match(token, data),

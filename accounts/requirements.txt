@@ -1,0 +1,5 @@
+# Only needed for "Sign in with Google": verifying the token safely with Google's own library.
+# The rest of the service runs on the standard library alone. Install on the host with:
+#   pip install -r requirements.txt
+google-auth
+requests

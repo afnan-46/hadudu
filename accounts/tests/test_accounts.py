@@ -30,13 +30,32 @@ SITE = "https://game.example"
 START = 1_798_300_800
 
 
+class FakeGoogle:
+    """Stands in for Google in tests: a token is accepted only if we handed it out first."""
+
+    on = True
+
+    def __init__(self):
+        self.tokens = {}
+
+    def hand_out(self, token, sub, name=""):
+        self.tokens[token] = {"sub": sub, "name": name}
+        return token
+
+    def verify(self, token):
+        if token not in self.tokens:
+            raise ValueError("bad token")
+        return self.tokens[token]
+
+
 class Case(unittest.TestCase):
     def setUp(self):
         self.dir = tempfile.TemporaryDirectory()
         self.addCleanup(self.dir.cleanup)
         self.path = Path(self.dir.name) / "p.sqlite3"
         self.now = START
-        self.service = AccountService(Store(self.path), PasswordHasher(n=2, p=1), KEY, clock=lambda: self.now)
+        self.google = FakeGoogle()
+        self.service = AccountService(Store(self.path), PasswordHasher(n=2, p=1), KEY, clock=lambda: self.now, google=self.google)
         self.api = Api(self.service, [SITE])
 
     def call(self, method, path, data=None, token="", address="1.1.1.1", origin=SITE, kind="application/json", raw=None):
@@ -108,6 +127,34 @@ class Accounts(Case):
         self.assertEqual(self.call("POST", "/login", {"user": "afnan", "password": "hadudu-khela-9"}, address="2.2.2.2")[0], 200)
         codes = [self.call("POST", "/login", {"user": "afnan", "password": "wrong-password"}, address=f"10.2.0.{i}")[1]["error"] for i in range(25)]
         self.assertEqual(codes, ["wrong_login"] * 25, "the successful login should have reset the per-user counter")
+
+    def test_google_sign_in_makes_one_account_then_reuses_it(self):
+        self.google.hand_out("tok-a", "google-1", "গুগল আফনান")
+        first = self.call("POST", "/google", {"credential": "tok-a"})
+        self.assertEqual(first[0], 200, first)
+        self.assertEqual(first[1]["me"]["name"], "গুগল আফনান")
+        again = self.call("POST", "/google", {"credential": "tok-a"})
+        self.assertEqual(again[0], 200)
+        self.assertEqual(again[1]["me"]["user"], first[1]["me"]["user"], "same Google account is the same player")
+        self.assertNotEqual(again[1]["token"], first[1]["token"])
+        self.google.hand_out("tok-b", "google-2", "আরেকজন")
+        other = self.call("POST", "/google", {"credential": "tok-b"})
+        self.assertNotEqual(other[1]["me"]["user"], first[1]["me"]["user"], "a different Google account is a different player")
+
+    def test_google_needs_a_real_token(self):
+        self.assertEqual(self.call("POST", "/google", {"credential": "made-up"}), (401, {"error": "bad_login"}))
+        self.assertEqual(self.call("POST", "/google", {})[0], 401)
+
+    def test_google_new_player_takes_the_name_and_face_you_pick(self):
+        self.google.hand_out("tok", "g-9", "Google Name")
+        r = self.call("POST", "/google", {"credential": "tok", "name": "বল্টু", "look": 5})
+        self.assertEqual((r[1]["me"]["name"], r[1]["me"]["look"]), ("বল্টু", 5))
+
+    def test_google_account_deletes_with_the_token_alone(self):
+        self.google.hand_out("tok", "g-del", "নাম")
+        token = self.call("POST", "/google", {"credential": "tok"})[1]["token"]
+        self.assertEqual(self.call("POST", "/delete", token=token)[0], 200)
+        self.assertEqual(self.call("GET", "/me", token=token)[0], 401)
 
     def test_recovery_code_works_once_and_logs_everyone_out(self):
         first = self.join()

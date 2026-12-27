@@ -12,7 +12,7 @@ from typing import Any
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS setting (name TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
 CREATE TABLE IF NOT EXISTS player (
-  id INTEGER PRIMARY KEY, user TEXT NOT NULL UNIQUE, password TEXT NOT NULL, recovery TEXT NOT NULL,
+  id INTEGER PRIMARY KEY, google TEXT UNIQUE, user TEXT UNIQUE, password TEXT, recovery TEXT,
   name TEXT NOT NULL, look INTEGER NOT NULL, made INTEGER NOT NULL,
   xp INTEGER NOT NULL DEFAULT 0, matches INTEGER NOT NULL DEFAULT 0, wins INTEGER NOT NULL DEFAULT 0,
   online INTEGER NOT NULL DEFAULT 0, online_wins INTEGER NOT NULL DEFAULT 0, high_wins INTEGER NOT NULL DEFAULT 0,
@@ -105,6 +105,16 @@ class Work:
 
     def player_by_user(self, user: str) -> dict[str, Any] | None:
         return self.__one("SELECT * FROM player WHERE user = ?", user)
+
+    def add_google_player(self, google: str, user: str, name: str, look: int, now: int) -> int | None:
+        """A player who signs in with Google: no password of ours. None when this Google account already has one."""
+        done = self.__db.execute(
+            "INSERT INTO player (google, user, name, look, made) VALUES (?, ?, ?, ?, ?) ON CONFLICT(google) DO NOTHING",
+            (google, user, name, look, now))
+        return done.lastrowid if done.rowcount else None
+
+    def player_by_google(self, google: str) -> dict[str, Any] | None:
+        return self.__one("SELECT * FROM player WHERE google = ?", google)
 
     def dress(self, id: int, name: str, look: int) -> None:
         self.__db.execute("UPDATE player SET name = ?, look = ? WHERE id = ?", (name, look, id))
