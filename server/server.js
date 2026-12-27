@@ -4,8 +4,8 @@ import { TICK, LOOKS, EMOJIS, cleanName } from './engine.js';
 import { Hub } from './room.js';
 import { ReceiptSigner } from './receipt.js';
 
-const GAME = 'https://afnan-46.github.io/hadudu/';
-const ORIGINS = new Set((process.env.ORIGINS ?? 'https://afnan-46.github.io,https://hadudu.onrender.com').split(','));
+const GAME = 'https://hadudu.onrender.com/';
+const ORIGINS = new Set((process.env.ORIGINS ?? 'https://hadudu.onrender.com,https://afnan-46.github.io').split(','));
 const MAX_CONNECTIONS = 200, MAX_PER_ADDRESS = 40; // phones on one mobile network or campus share an address
 const RATE = 60, BURST = 120;                      // messages a second; the game itself sends 30 at most
 

@@ -52,9 +52,9 @@ Test: `python -m unittest discover -s tests`
 "Sign in with Google" এর জন্য একটা **OAuth Client ID** লাগে। এটা public, গোপন কিছু না — তাই `build.mjs` আর PythonAnywhere দুই জায়গায় একই id বসে।
 
 1. [console.cloud.google.com](https://console.cloud.google.com/) এ ঢুকে একটা project বানাও।
-2. **APIs & Services > OAuth consent screen**: External, app এর নাম "হা-ডু-ডু", support email দিয়ে সেভ। **এই ইমেইল player রা দেখতে পারে**, তাই নিজেরটা না দেখাইতে চাইলে game এর জন্য আলাদা একটা Gmail দিয়া পুরা কাজটা করো। (Testing এ থাকলেও নিজে আর যাদের Test user হিসাবে যোগ করবা তারা ঢুকতে পারবে; সবার জন্য খুলতে **Branding** এ home page `https://afnan-46.github.io/hadudu/` আর privacy page `https://afnan-46.github.io/hadudu/privacy/` বসাও, তারপর **Audience** এ "Publish app"।)
+2. **APIs & Services > OAuth consent screen**: External, app এর নাম "হা-ডু-ডু", support email দিয়ে সেভ। **এই ইমেইল player রা দেখতে পারে**, তাই নিজেরটা না দেখাইতে চাইলে game এর জন্য আলাদা একটা Gmail দিয়া পুরা কাজটা করো। (Testing এ থাকলেও নিজে আর যাদের Test user হিসাবে যোগ করবা তারা ঢুকতে পারবে; সবার জন্য খুলতে **Branding** এ home page `https://hadudu.onrender.com/` আর privacy page `https://hadudu.onrender.com/privacy/` বসাও, তারপর **Audience** এ "Publish app"।)
 3. **APIs & Services > Credentials > Create credentials > OAuth client ID > Web application**।
-   - **Authorized JavaScript origins** এ যোগ করো: `https://afnan-46.github.io` (নিজের PC তে টেস্ট করলে `http://localhost:3000`-ও)। Redirect URI লাগবে না।
+   - **Authorized JavaScript origins** এ যোগ করো: `https://hadudu.onrender.com` আর `https://afnan-46.github.io` (নিজের PC তে টেস্ট করলে `http://localhost:3000`-ও)। Redirect URI লাগবে না।
 4. যে **Client ID** পাবা (`…apps.googleusercontent.com`) সেটা:
    - `build.mjs` এর `LIVE.googleId` এ বসাও, তারপর নতুন release;
    - PythonAnywhere এর WSGI file এ `GOOGLE_CLIENT_ID` এ বসাও (উপরে ধাপ ৪), Reload।

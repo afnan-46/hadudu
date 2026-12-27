@@ -10,7 +10,7 @@ from hadudu_accounts.store import Store
 from hadudu_accounts.web import Api
 
 DATA = Path(os.environ.get("HADUDU_DATA") or Path.home() / "hadudu-data")
-ORIGINS = os.environ.get("ORIGINS", "https://afnan-46.github.io").split(",")
+ORIGINS = os.environ.get("ORIGINS", "https://hadudu.onrender.com,https://afnan-46.github.io").split(",")
 # PythonAnywhere's own front door sets X-Real-IP, so a player cannot fake it there.
 ADDRESS_HEADER = os.environ.get("ADDRESS_HEADER") or ("HTTP_X_REAL_IP" if "PYTHONANYWHERE_DOMAIN" in os.environ else "")
 # The same client id you put in the game page (build.mjs). Public, not a secret. Empty = Google sign-in off.
