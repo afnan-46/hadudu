@@ -1,0 +1,13 @@
+@font-face{font-family:Baloo;src:url(../fonts/baloo-500.woff2);font-weight:500;font-display:swap}
+@font-face{font-family:Baloo;src:url(../fonts/baloo-latin-500.woff2);font-weight:500;font-display:swap;unicode-range:U+0-2FF,U+2000-206F}
+@font-face{font-family:Baloo;src:url(../fonts/baloo-800.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Baloo;src:url(../fonts/baloo-latin-800.woff2);font-weight:800;font-display:swap;unicode-range:U+0-2FF,U+2000-206F}
+*{box-sizing:border-box}
+body{margin:0;background:#fff3d6;color:#2b0a24;font:500 18px/1.6 Baloo,"Nirmala UI",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:20px 18px 40px}
+h1{margin:18px 0 6px;font-size:32px;line-height:1.25;font-weight:800}
+h2{margin:26px 0 4px;font-size:20px;line-height:1.35;font-weight:800}
+p,ul{margin:0 0 10px}ul{padding-left:22px}li{margin:4px 0}
+section+section{margin-top:44px;padding-top:20px;border-top:3px solid #2b0a24}
+.top{display:flex;justify-content:space-between}.end{margin-top:36px;font-size:15px}
+a{display:inline-block;padding:9px 0;color:#a3124a;font-weight:800}a:focus-visible{outline:3px solid #a3124a;outline-offset:3px}

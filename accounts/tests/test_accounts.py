@@ -12,6 +12,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -144,6 +145,16 @@ class Accounts(Case):
     def test_google_needs_a_real_token(self):
         self.assertEqual(self.call("POST", "/google", {"credential": "made-up"}), (401, {"error": "bad_login"}))
         self.assertEqual(self.call("POST", "/google", {})[0], 401)
+
+    def test_old_login_tries_are_forgotten_after_a_day(self):
+        """The privacy page promises this, and Google is the only way most players ever log in."""
+        for i in range(5):
+            self.call("POST", "/google", {"credential": "made-up"}, address=f"10.0.0.{i}")
+        self.now += 86400 + 5
+        self.google.hand_out("tok", "g-1", "নাম")
+        self.assertEqual(self.call("POST", "/google", {"credential": "tok"})[0], 200)
+        with closing(sqlite3.connect(self.path)) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM attempt").fetchone()[0], 1)
 
     def test_google_new_player_takes_the_name_and_face_you_pick(self):
         self.google.hand_out("tok", "g-9", "Google Name")

@@ -2,8 +2,8 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src wss://hadudu-online.onrender.com https://hadudu-online.onrender.com; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; connect-src 'self' wss://hadudu-online.onrender.com https://hadudu-online.onrender.com https://afnan46.pythonanywhere.com https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>হা-ডু-ডু: দম থাকলে আয়!</title>
 <meta name="description" content="৪ বনাম ৪ অনলাইন হাডুডু। ডাউনলোড লাগে না, লিংকে ঢুকলেই খেলা।">
@@ -21,91 +21,94 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="app.webmanifest">
 <link rel="preload" href="fonts/galada.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=da63ccfb">
+<link rel="stylesheet" href="style.css?v=ee336fb7">
 </head>
 <body data-screen="load">
 <canvas id="stage" aria-hidden="true"></canvas>
 
-<div id="load"><div class="spin">হা<b>ডু</b><b>ডু</b></div></div>
+<div id="load"><div class="spin" data-en="Ha<b>du</b><b>du</b>">হা<b>ডু</b><b>ডু</b></div></div>
 
 <main id="home" class="screen">
+  <button id="gear" class="gear" aria-label="সেটিংস" data-en-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L1.5 14.2v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4L8 5.4l1.8-.8zM12 8.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z" fill-rule="evenodd"/></svg></button>
   <header>
-    <h1 aria-label="হা-ডু-ডু"><span>হা</span><span>ডু</span><span>ডু</span></h1>
-    <p class="slogan">দম থাকলে আয়!</p>
+    <h1 aria-label="হা-ডু-ডু" data-en-label="Ha-du-du"><span data-en="Ha">হা</span><span data-en="du">ডু</span><span data-en="du">ডু</span></h1>
+    <p class="slogan" data-en="Got the breath? Come and play!">দম থাকলে আয়!</p>
   </header>
   <section class="board">
-    <h2>স্বাগতম, পালোয়ান!</h2>
+    <h2 data-en="Welcome, champion!">স্বাগতম, পালোয়ান!</h2>
     <div class="who">
-      <button id="lookL" class="arr" aria-label="আগের চেহারা">‹</button>
-      <button id="face" aria-label="চেহারা বদলাও"><img id="faceImg" alt=""></button>
-      <button id="lookR" class="arr" aria-label="পরের চেহারা">›</button>
-      <label>তোমার নাম<input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="যেমন: বল্টু"></label>
+      <button id="lookL" class="arr" aria-label="আগের চেহারা" data-en-label="Previous face">‹</button>
+      <button id="face" aria-label="চেহারা বদলাও" data-en-label="Change face"><img id="faceImg" alt=""></button>
+      <button id="lookR" class="arr" aria-label="পরের চেহারা" data-en-label="Next face">›</button>
+      <label><span data-en="Your name">তোমার নাম</span><input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="যেমন: বল্টু" data-en-hint="e.g. Boltu"></label>
     </div>
-    <fieldset id="levels"><legend>BOT কেমন?</legend>
-      <label><input type="radio" name="level" value="low"><span>সহজ<small>Low</small></span></label>
-      <label><input type="radio" name="level" value="medium" checked><span>মাঝারি<small>Medium</small></span></label>
-      <label><input type="radio" name="level" value="high"><span>কঠিন<small>High</small></span></label>
+    <fieldset id="levels"><legend data-en="Bots">BOT কেমন?</legend>
+      <label><input type="radio" name="level" value="low"><span data-en="Easy">সহজ<small>Low</small></span></label>
+      <label><input type="radio" name="level" value="medium" checked><span data-en="Medium">মাঝারি<small>Medium</small></span></label>
+      <label><input type="radio" name="level" value="high"><span data-en="Hard">কঠিন<small>High</small></span></label>
     </fieldset>
-    <button id="solo" class="btn big gold"><b>একা খেলি</b><small>Single play · সাথে ৭টা BOT</small></button>
-    <button id="multi" class="btn big pink"><b>সবাই মিলে</b><small>Multiplayer · ৪ বনাম ৪ অনলাইন</small></button>
-    <div class="foot"><button id="how" class="link">কেমনে খেলে?</button><span id="streak"></span><button id="mute" class="link" aria-pressed="false"></button></div>
-    <nav class="club"><button id="top"><i aria-hidden="true">🏆</i>হপ্তার সেরা</button><button id="acc"><i aria-hidden="true">👤</i><span id="accT">লগইন</span></button><button id="support"><i aria-hidden="true">☕</i>পাশে থাকো</button></nav>
+    <button id="solo" class="btn big gold" data-en="&lt;b>Single play&lt;/b>&lt;small>You and 7 bots&lt;/small>"><b>একা খেলি</b><small>Single play · সাথে ৭টা BOT</small></button>
+    <button id="multi" class="btn big pink" data-en="&lt;b>Multiplayer&lt;/b>&lt;small>4 on 4, online&lt;/small>"><b>সবাই মিলে</b><small>Multiplayer · ৪ বনাম ৪ অনলাইন</small></button>
+    <div class="foot"><button id="how" class="link" data-en="How to play">কেমনে খেলে?</button><span id="streak"></span><button id="mute" class="link" aria-pressed="false"></button></div>
+    <nav class="club"><button id="top"><i aria-hidden="true">🏆</i><span data-en="Top this week">হপ্তার সেরা</span></button><button id="acc"><i aria-hidden="true">👤</i><span id="accT">লগইন</span></button><button id="support"><i aria-hidden="true">☕</i><span data-en="Support us">পাশে থাকো</span></button></nav>
   </section>
-  <a class="maker" href="https://afnan-46.github.io/" target="_blank" rel="noopener"><small>খেলার কারিগর</small><b lang="en">Mohammed Afnan Ahmad Bhuiyan</b><i aria-hidden="true">↗</i></a>
+  <a class="maker" href="portfolio/" target="_blank" rel="noopener"><small data-en="Made by · Portfolio">খেলার কারিগর · পোর্টফোলিও</small><b lang="en">Mohammed Afnan Ahmad Bhuiyan</b><i aria-hidden="true">↗</i></a>
 </main>
 
 <main id="lobby" class="screen">
   <section class="board wide">
-    <div class="top"><button id="leave" class="link">‹ বের হও</button><h2 id="code"></h2></div>
-    <div class="sides"><div class="side t0"><h3>পদ্মা</h3><div id="side0"></div></div><div class="side t1"><h3>মেঘনা</h3><div id="side1"></div></div></div>
+    <div class="top"><button id="leave" class="link" data-en="‹ Leave">‹ বের হও</button><h2 id="code"></h2></div>
+    <div class="sides"><div class="side t0"><h3 data-en="Padma">পদ্মা</h3><div id="side0"></div></div><div class="side t1"><h3 data-en="Meghna">মেঘনা</h3><div id="side1"></div></div></div>
     <p id="wait" role="status"></p>
     <button id="start" class="btn big gold"><b>Start</b><small id="startSub"></small></button>
-    <div class="foot"><button id="invite" class="btn teal">বন্ধুদের ডাকো</button><button id="mkpriv" class="link">শুধু বন্ধুদের রুম</button></div>
+    <div class="foot"><button id="invite" class="btn teal" data-en="Invite friends">বন্ধুদের ডাকো</button><button id="mkpriv" class="link" data-en="Friends-only room">শুধু বন্ধুদের রুম</button></div>
   </section>
 </main>
 
 <div id="hud">
   <div id="vig"></div>
   <div id="tags"></div>
-  <div id="score"><div class="t0"><strong>পদ্মা</strong><span id="pips0" class="pips"></span><b id="sc0">০</b></div><div class="mid" id="raidNo"></div><div class="t1"><b id="sc1">০</b><span id="pips1" class="pips"></span><strong>মেঘনা</strong></div></div>
-  <div id="dom" aria-label="দম"><div id="du"></div></div>
-  <div id="turns" aria-label="রেইডের পালা"></div>
-  <div id="grip"><span>ছুটলো</span><div><i id="gripBar"></i></div><span>ধরা</span></div>
+  <div id="score"><div class="t0"><strong data-en="Padma">পদ্মা</strong><span id="pips0" class="pips"></span><b id="sc0">০</b></div><div class="mid" id="raidNo"></div><div class="t1"><b id="sc1">০</b><span id="pips1" class="pips"></span><strong data-en="Meghna">মেঘনা</strong></div></div>
+  <div id="dom" aria-label="দম" data-en-label="Breath"><div id="du"></div></div>
+  <div id="turns" aria-label="রেইডের পালা" data-en-label="Raid order"></div>
+  <div id="grip"><span data-en="Free">ছুটলো</span><div><i id="gripBar"></i></div><span data-en="Caught">ধরা</span></div>
   <div id="call" role="status"></div>
   <div id="vs"></div>
   <p id="hint"></p>
   <div id="zone"></div><div id="stick"><i id="knob"></i></div>
-  <div id="emo"></div>
-  <div id="pads"><button id="btnD" aria-label="ডিফেন্ড"></button><button id="btnA" aria-label="অ্যাটাক"></button></div>
-  <button id="quit" aria-label="খেলা ছাড়ো">✕</button>
+  <div id="emo"><button id="emoT" aria-label="ইমোজি দেখাও" data-en-label="Show emojis">😂</button></div>
+  <div id="pads"><button id="btnD" aria-label="ডিফেন্ড" data-en-label="Defend"></button><button id="btnA" aria-label="অ্যাটাক" data-en-label="Attack"></button></div>
+  <button id="quit" aria-label="খেলা ছাড়ো" data-en-label="Quit the match">✕</button>
+  <button id="gear2" class="gear" aria-label="সেটিংস" data-en-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.6 1.8.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.8 2.6.5v3.4l-2.6.5-.8 1.8 1.5 2.2-2.4 2.4-2.2-1.5-1.8.8-.5 2.6h-3.4l-.5-2.6-1.8-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.8L1.5 14.2v-3.4l2.6-.5.8-1.8-1.5-2.2 2.4-2.4L8 5.4l1.8-.8zM12 8.6a3.9 3.9 0 1 0 0 7.8 3.9 3.9 0 0 0 0-7.8z" fill-rule="evenodd"/></svg></button>
 </div>
 
 <main id="report" class="screen">
   <section class="board wide">
     <div id="poster"></div>
-    <div class="row"><button id="again" class="btn big gold"><b>আবার খেলি</b></button><button id="share" class="btn big pink"><b>শেয়ার দেই</b></button></div>
+    <div class="row"><button id="again" class="btn big gold"><b data-en="Play again">আবার খেলি</b></button><button id="share" class="btn big pink"><b data-en="Share">শেয়ার দেই</b></button></div>
     <div id="earn" role="status"></div>
     <div id="stats"></div>
-    <div class="foot"><button id="home2" class="link">‹ শুরুর পাতা</button><button id="support2" class="link">☕ পাশে থাকো</button></div>
+    <div class="foot"><button id="home2" class="link" data-en="‹ Home">‹ শুরুর পাতা</button><button id="support2" class="link" data-en="☕ Support us">☕ পাশে থাকো</button></div>
   </section>
 </main>
 
 <dialog id="help"><div class="board">
-  <h2>পাঁচ লাইনে নিয়ম</h2>
+  <h2 data-en="The rules in five lines">পাঁচ লাইনে নিয়ম</h2>
   <ol>
-    <li><b>রেইডার:</b> এক দমে ওদের ঘরে ঢোকো, <em class="a">ছোঁ!</em> চেপে ছোঁও, নিজের ঘরে ফেরো। যত জনরে ছুঁইছ, তত পয়েন্ট।</li>
-    <li><b>ডিফেন্ডার:</b> <em class="d">লাফ</em> দিয়ে হাত এড়াও, সুযোগে <em class="a">ধর!</em> একা ধরলে ছুইট্টা যায়, দুইজনে ধরলে আটকায়।</li>
-    <li><b>বাকিরা:</b> <em class="a">চিল্লা!</em> চাপলে রেইডারের দম বাড়ে। দল পয়েন্ট পাইলে আউট খেলোয়াড় ফেরে।</li>
-    <li><b>রেইডের পালা:</b> যে সবচেয়ে বেশিক্ষণ রেইডে যায় নাই, সে আগে যায়। বামে তোমার দলের লাইনটা দেখা যায়।</li>
-    <li><b>আউট হইলে:</b> যে আগে আউট হইছে, সে আগে ফেরে। তোমার পালা আউট থাকতে আসলে, ফিরলেই পাইবা।</li>
+    <li data-en='<b>Raider:</b> on one breath, enter their half, press <em class="a">Touch!</em> to tag players, and get back home. Each player you touch is a point.'><b>রেইডার:</b> এক দমে ওদের ঘরে ঢোকো, <em class="a">ছোঁ!</em> চেপে ছোঁও, নিজের ঘরে ফেরো। যত জনরে ছুঁইছ, তত পয়েন্ট।</li>
+    <li data-en='<b>Defender:</b> <em class="d">Jump</em> away from the hand, and when you see a chance, <em class="a">Grab!</em> The raider can break free from one player. Two can hold on.'><b>ডিফেন্ডার:</b> <em class="d">লাফ</em> দিয়ে হাত এড়াও, সুযোগে <em class="a">ধর!</em> একা ধরলে ছুইট্টা যায়, দুইজনে ধরলে আটকায়।</li>
+    <li data-en='<b>Everyone else:</b> press <em class="a">Shout!</em> to give your raider more breath. When your team scores, players who are out come back.'><b>বাকিরা:</b> <em class="a">চিল্লা!</em> চাপলে রেইডারের দম বাড়ে। দল পয়েন্ট পাইলে আউট খেলোয়াড় ফেরে।</li>
+    <li data-en='<b>Raid order:</b> whoever has waited longest raids next. Your team&#39;s line is shown on the left.'><b>রেইডের পালা:</b> যে সবচেয়ে বেশিক্ষণ রেইডে যায় নাই, সে আগে যায়। বামে তোমার দলের লাইনটা দেখা যায়।</li>
+    <li data-en='<b>When you are out:</b> first out, first back. If your turn to raid comes while you are out, you get it when you return.'><b>আউট হইলে:</b> যে আগে আউট হইছে, সে আগে ফেরে। তোমার পালা আউট থাকতে আসলে, ফিরলেই পাইবা।</li>
   </ol>
-  <p>তিনবার খালি হাতে ফিরলে আউট। পুরা দল আউট হইলে লোনা, বাড়তি ২ পয়েন্ট।</p>
-  <p class="keys">কিবোর্ড: <kbd>W A S D</kbd> দৌড়, <kbd>J</kbd> অ্যাটাক, <kbd>K</kbd> ডিফেন্ড, <kbd>1</kbd>-<kbd>5</kbd> ইমোজি</p>
-  <button id="helpOk" class="btn gold"><b>বুঝছি</b></button>
+  <p data-en="If a team comes home empty-handed three raids in a row, the third raider is out. If a whole team is out, that is a lona: 2 extra points.">তিনবার খালি হাতে ফিরলে আউট। পুরা দল আউট হইলে লোনা, বাড়তি ২ পয়েন্ট।</p>
+  <p class="thumbs" data-en='<b>On a phone:</b> put a thumb anywhere on the left and drag to run. Press a button on the right when it glows <em class="g">gold</em>.'><b>ফোনে:</b> বাম পাশে যেখানে খুশি আঙুল রাইখা টানো, দৌড়াবে। ডানের বোতাম <em class="g">সোনালি</em> হইয়া জ্বললেই চাপো।</p>
+  <p class="keys" data-en='Keyboard: <kbd>W A S D</kbd> run, <kbd>J</kbd> attack, <kbd>K</kbd> defend, <kbd>1</kbd>-<kbd>5</kbd> emojis'>কিবোর্ড: <kbd>W A S D</kbd> দৌড়, <kbd>J</kbd> অ্যাটাক, <kbd>K</kbd> ডিফেন্ড, <kbd>1</kbd>-<kbd>5</kbd> ইমোজি</p>
+  <button id="helpOk" class="btn gold"><b data-en="Got it">বুঝছি</b></button>
 </div></dialog>
-<dialog id="panel" aria-labelledby="panelT"><div class="board"><button id="panelX" aria-label="বন্ধ করো">✕</button><div id="panelBody"></div></div></dialog>
+<dialog id="panel" aria-labelledby="panelT"><div class="board"><button id="panelX" aria-label="বন্ধ করো" data-en-label="Close">✕</button><div id="panelBody"></div></div></dialog>
 <div id="toast" role="status" popover="manual"></div>
-<div id="net"><div>লাইন গেছে, আবার ধরতেছি…</div></div>
-<script type="module" src="app.js?v=da63ccfb"></script>
+<div id="net"><div data-en="Connection lost. Trying again…">লাইন গেছে, আবার ধরতেছি…</div></div>
+<script type="module" src="app.js?v=ee336fb7"></script>
 </body>
 </html>

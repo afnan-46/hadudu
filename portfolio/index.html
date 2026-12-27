@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ha-du-du, a 4-on-4 browser game by Mohammed Afnan Ahmad Bhuiyan</title>
+<meta name="description" content="The game, one raid explained, and how it was built.">
+<meta name="author" content="Mohammed Afnan Ahmad Bhuiyan">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Ha-du-du: the portfolio of one game">
+<meta property="og:description" content="Village kabaddi as a 4-on-4 browser game: the game, one raid explained, and how it was built.">
+<meta property="og:url" content="https://afnan-46.github.io/hadudu/portfolio/">
+<meta property="og:image" content="https://afnan-46.github.io/hadudu/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#2b0a24">
+<link rel="icon" href="../icon.svg" type="image/svg+xml">
+<link rel="preload" href="../fonts/galada.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="page.css?v=0a0678f8">
+</head>
+<body>
+<div class="bar"><div id="dom" lang="bn" aria-hidden="true"><b>হা</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b><b>ডু</b></div><a href="../">Play</a></div>
+
+<header class="hero">
+  <div class="in">
+    <div>
+      <h1><span class="logo" lang="bn" aria-label="হা-ডু-ডু"><i>হা</i><i>ডু</i><i>ডু</i></span><span class="say">Ha-du-du</span></h1>
+      <p class="lead">The breath-holding tag game of Bangladesh's villages, as a <span class="nb">4-on-4</span> game in your browser. It opens from a link. There is nothing to install.</p>
+      <p class="go"><a class="btn gold" href="../">Play the game</a></p>
+      <p class="by">Made by <a href="https://afnan-46.github.io/" rel="noopener">Mohammed Afnan Ahmad Bhuiyan</a></p>
+    </div>
+    <img class="phone" src="raid.webp" width="780" height="1600" alt="The game on a phone: the raider has just touched a defender while the crowd cheers.">
+  </div>
+</header>
+
+<main>
+<section class="court">
+  <div class="in two">
+    <svg viewBox="0 0 320 440" role="img" aria-label="The court from above. The raider's path starts in the red half, crosses the middle line, touches a defender and comes back.">
+      <rect x="16" y="16" width="288" height="408" class="chalk"/><path d="M16 220H304" class="chalk"/>
+      <g class="t1"><circle cx="62" cy="120" r="13"/><circle cx="128" cy="82" r="13"/><circle cx="206" cy="92" r="13"/><circle cx="262" cy="132" r="13"/></g>
+      <g class="t0"><circle cx="60" cy="330" r="13"/><circle cx="160" cy="372" r="13"/><circle cx="262" cy="336" r="13"/></g>
+      <path class="run" d="M120 290C104 236 128 176 184 116M184 116C236 150 226 214 204 284"/><path class="tip" d="M192 268l11 19 14-17"/>
+      <circle cx="120" cy="290" r="13" class="you"/>
+      <g class="no"><circle cx="112" cy="220" r="14"/><text x="112" y="226">1</text><circle cx="184" cy="122" r="14"/><text x="184" y="128">2</text><circle cx="230" cy="178" r="14"/><text x="230" y="184">3</text><circle cx="214" cy="244" r="14"/><text x="214" y="250">4</text></g>
+    </svg>
+    <div>
+      <h2>One raid, one breath</h2>
+      <ol>
+        <li><h3>Cross the line</h3><p>You run alone into the other half, chanting <span lang="bn">হা-ডু-ডু-ডু</span>. The chant on the screen is your breath, and it lasts fifteen seconds.</p></li>
+        <li><h3>Touch</h3><p>Reach out and touch as many defenders as you dare. They are only out if you make it home.</p></li>
+        <li><h3>Get away</h3><p>They dive to hold you. One pair of hands rarely can. Two usually do.</p></li>
+        <li><h3>Come home</h3><p>Each touch is a point, and for each point one of your own players who was out comes back in.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="places">
+  <div class="in">
+    <h2>Every match lands in one of five places</h2>
+    <ul>
+      <li><img src="place-0.webp" width="1200" height="750" loading="lazy" alt="A village field with straw-roofed houses"><b lang="bn">গ্রামের মাঠ</b><span>A village field after the harvest</span></li>
+      <li><img src="place-1.webp" width="1200" height="750" loading="lazy" alt="A beach with boats and umbrellas"><b lang="bn">কক্সবাজার</b><span>The beach at Cox's Bazar</span></li>
+      <li><img src="place-2.webp" width="1200" height="750" loading="lazy" alt="A narrow street between brick houses"><b lang="bn">পুরান ঢাকা</b><span>A lane in Old Dhaka</span></li>
+      <li><img src="place-3.webp" width="1200" height="750" loading="lazy" alt="Rows of tea bushes on green hills"><b lang="bn">সিলেটের চা বাগান</b><span>A tea garden in Sylhet</span></li>
+      <li><img src="place-4.webp" width="1200" height="750" loading="lazy" alt="A mangrove forest at night"><b lang="bn">সুন্দরবন</b><span>The Sundarbans at night</span></li>
+    </ul>
+    <p class="note">Players, crowds and places are built in code and every sound is synthesised, so there are no model or sound files to fetch. The whole game is about 360 KB, fonts included.</p>
+  </div>
+</section>
+
+<section class="made">
+  <div class="in">
+    <h2>How it is built</h2>
+    <p class="lead">One file holds the rules of Ha-du-du. Your browser and the match server both run it, 30 times a second, so they always agree on what a touch is.</p>
+    <table>
+      <thead><tr><th>Part</th><th>Made with</th><th>What it does</th></tr></thead>
+      <tbody>
+        <tr><th>The game page</th><td>JavaScript, Three.js</td><td>Draws the match and moves your own player the moment your thumb does. Playing alone needs no server at all.</td></tr>
+        <tr><th>The match server</th><td>Node.js, WebSocket</td><td>Runs online matches and has the last word. Empty seats are filled by bots, and a dropped player has a minute to come back.</td></tr>
+        <tr><th>Login and leaderboard</th><td>Python, SQLite</td><td>Written and tested. Not switched on yet.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>What was hard</h2>
+    <div class="hard">
+      <article><h3>Controls that answer the thumb</h3><div>
+        <p>The first version drew you a step late, and the stick had to be dragged all the way back before you turned. Now the page works out where you are at this very moment, and the base of the stick follows your thumb on a short leash.</p>
+        <table class="nums"><thead><tr><th>Measured on an emulated phone</th><th>Before</th><th>Now</th></tr></thead><tbody>
+          <tr><td>Thumb moves, player moves</td><td>116 ms</td><td>66 ms</td></tr>
+          <tr><td>Thumb turns back, player turns</td><td>368 ms</td><td>184 ms</td></tr>
+        </tbody></table></div></article>
+      <article><h3>A fair line for raids</h3><div><p>Whoever has waited longest goes next. If you are out when your turn comes, you do not lose it. It is yours when you are back.</p></div></article>
+      <article><h3>Bots for every level</h3><div><p>The levels were tuned by letting a slow, simple computer player play match after match. It wins about 8 in 10 on Low, 5 on Medium and 2 on High.</p></div></article>
+      <article><h3>A server that does not trust the page</h3><div><p>In an online match the server plays out the rules itself. It checks every message and limits how many connections one address can open, so a changed page cannot hand itself points.</p></div></article>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="in">
+    <p class="shout" lang="bn">দম থাকলে আয়!</p>
+    <p class="lead">If you have the breath, come and play.</p>
+    <p class="go"><a class="btn gold" href="../">Play the game</a></p>
+    <p class="by">Made by <a href="https://afnan-46.github.io/" rel="noopener">Mohammed Afnan Ahmad Bhuiyan</a>. More of my work is on that page.</p>
+  </div>
+</footer>
+<script src="page.js?v=0a0678f8" defer></script>
+</body>
+</html>

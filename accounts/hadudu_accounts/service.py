@@ -113,6 +113,7 @@ class AccountService:
         name = Checks.name(data.get("name")) or Checks.name(who.get("name"))
         look = Checks.look(data.get("look"))
         with self.__store.work() as work:
+            work.sweep(now, self.__KEEP_RESULTS)
             player = work.player_by_google(sub)
             if not player:  # first time: take the name and face they picked, falling back to the Google name
                 work.add_google_player(sub, self.__fresh_handle(work, name), name or "পালোয়ান", look, now)
