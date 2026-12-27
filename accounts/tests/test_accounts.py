@@ -95,6 +95,20 @@ class Accounts(Case):
         self.now += 901
         self.assertEqual(self.call("POST", "/login", {"user": "afnan", "password": "hadudu-khela-9"}, address="6.6.6.6")[0], 200)
 
+    def test_one_account_is_capped_even_from_many_addresses(self):
+        """The per-user backstop holds even if every try comes from a different, perhaps forged, address."""
+        self.join()
+        codes = [self.call("POST", "/login", {"user": "afnan", "password": "wrong-password"}, address=f"10.0.0.{i}")[1]["error"] for i in range(27)]
+        self.assertEqual(codes, ["wrong_login"] * 25 + ["slow_down"] * 2)
+
+    def test_a_real_login_clears_the_per_user_count(self):
+        self.join()
+        for i in range(20):
+            self.call("POST", "/login", {"user": "afnan", "password": "wrong-password"}, address=f"10.1.0.{i}")
+        self.assertEqual(self.call("POST", "/login", {"user": "afnan", "password": "hadudu-khela-9"}, address="2.2.2.2")[0], 200)
+        codes = [self.call("POST", "/login", {"user": "afnan", "password": "wrong-password"}, address=f"10.2.0.{i}")[1]["error"] for i in range(25)]
+        self.assertEqual(codes, ["wrong_login"] * 25, "the successful login should have reset the per-user counter")
+
     def test_recovery_code_works_once_and_logs_everyone_out(self):
         first = self.join()
         self.assertEqual(self.call("POST", "/recover", {"user": "afnan", "code": "AAAA-AAAA-AAAA-AAAA", "password": "notun-pass-77"})[1]["error"], "wrong_code")

@@ -23,8 +23,14 @@ const http = createServer((req, res) => {
 http.headersTimeout = 10_000; http.requestTimeout = 10_000;
 
 const wss = new WebSocketServer({ noServer: true, maxPayload: 512, perMessageDeflate: false });
-// Set by Render's own front door, so a player cannot fake it. Used only for the limit above; never stored or logged.
-const addressOf = req => (process.env.RENDER && req.headers['cf-connecting-ip']) || req.socket.remoteAddress;
+// The real client address, used only for the limit above; never stored or logged. The socket peer is the
+// host's load balancer, so the client is in X-Forwarded-For, which the edge appends to. Take the entry our own
+// proxy added (the rightmost), never the leftmost, which a client can forge. TRUST_XFF_HOPS tunes a multi-proxy host.
+const HOPS = Math.max(1, Number(process.env.TRUST_XFF_HOPS) || 1);
+const addressOf = (req) => {
+  const xff = String(req.headers['x-forwarded-for'] ?? '').split(',').map(s => s.trim()).filter(Boolean);
+  return (xff.length ? xff[xff.length - HOPS] ?? xff[0] : req.socket.remoteAddress) || '?';
+};
 
 http.on('upgrade', (req, socket, head) => {
   socket.on('error', () => {});

@@ -152,6 +152,8 @@ class Work:
         return self.__db.execute("SELECT COUNT(*) FROM attempt WHERE what = ? AND at > ?", (what, since)).fetchone()[0]
 
     def add_attempt(self, what: str, now: int) -> None:
+        """Clears this key's spent tries first, so the table cannot grow without a successful login to sweep it."""
+        self.__db.execute("DELETE FROM attempt WHERE what = ? AND at < ?", (what, now - 86400))
         self.__db.execute("INSERT INTO attempt VALUES (?, ?)", (what, now))
 
     def forget_attempts(self, what: str) -> None:

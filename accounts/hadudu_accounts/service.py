@@ -28,8 +28,10 @@ class AccountService:
     __DHAKA = 6 * 3600  # days and weeks turn over at midnight in Dhaka
     # what: (how many tries, in how many seconds). Whole mobile networks share an address, so those limits are loose;
     # the tight one is for one address trying one user, which also means a stranger cannot lock a player out.
+    # login-pair is the real wall when the address can be trusted; login-user is the backstop if it cannot (a
+    # misread proxy header, a shared NAT), so one account cannot be hammered from many addresses. A real login clears both.
     __LIMITS = {
-        "signup": (40, 3600), "login-pair": (8, 900), "login-user": (60, 900), "login-address": (200, 900),
+        "signup": (40, 3600), "login-pair": (8, 900), "login-user": (25, 900), "login-address": (200, 900),
         "recover-user": (10, 3600), "recover-address": (60, 3600),
     }
 
@@ -66,6 +68,7 @@ class AccountService:
             raise Refused("wrong_login", 401)
         with self.__store.work() as work:
             work.forget_attempts(self.__key("login-pair", pair))
+            work.forget_attempts(self.__key("login-user", user))
             work.sweep(now, self.__KEEP_RESULTS)
             player = work.player(player["id"])
             if not player:
