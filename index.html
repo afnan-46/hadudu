@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>হা-ডু-ডু: দম থাকলে আয়!</title>
+<meta name="description" content="৭টা BOT এর সাথে ৪ বনাম ৪ হাডুডু। ডাউনলোড লাগে না।">
+<meta name="author" content="Mohammed Afnan Ahmad Bhuiyan">
+<meta name="theme-color" content="#2b0a24">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/galada.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="load">
+<canvas id="stage" aria-hidden="true"></canvas>
+
+<div id="load"><div class="spin">হা<b>ডু</b><b>ডু</b></div></div>
+
+<main id="home" class="screen">
+  <header>
+    <h1 aria-label="হা-ডু-ডু"><span>হা</span><span>ডু</span><span>ডু</span></h1>
+    <p class="slogan">দম থাকলে আয়!</p>
+  </header>
+  <section class="board">
+    <h2>স্বাগতম, পালোয়ান!</h2>
+    <div class="who">
+      <button id="lookL" class="arr" aria-label="আগের চেহারা">‹</button>
+      <button id="face" aria-label="চেহারা বদলাও"><img id="faceImg" alt=""></button>
+      <button id="lookR" class="arr" aria-label="পরের চেহারা">›</button>
+      <label>তোমার নাম<input id="name" maxlength="14" autocomplete="off" spellcheck="false" placeholder="যেমন: বল্টু"></label>
+    </div>
+    <button id="solo" class="btn big gold"><b>একা খেলি</b><small>Single play · সাথে ৭টা BOT</small></button>
+    <button id="multi" class="btn big pink"><b>সবাই মিলে</b><small>Multiplayer · ৪ বনাম ৪ অনলাইন</small></button>
+    <div class="foot"><button id="how" class="link">কেমনে খেলে?</button><span id="streak"></span><button id="mute" class="link" aria-pressed="false"></button></div>
+    <p class="credit" lang="en">© 2026 Afnan</p>
+  </section>
+</main>
+
+<main id="lobby" class="screen">
+  <section class="board wide">
+    <div class="top"><button id="leave" class="link">‹ বের হও</button><h2 id="code"></h2></div>
+    <div class="sides"><div class="side t0"><h3>পদ্মা</h3><div id="side0"></div></div><div class="side t1"><h3>মেঘনা</h3><div id="side1"></div></div></div>
+    <p id="wait" role="status"></p>
+    <button id="start" class="btn big gold"><b>Start</b><small id="startSub"></small></button>
+    <div class="foot"><button id="invite" class="btn teal">বন্ধুদের ডাকো</button><button id="mkpriv" class="link">শুধু বন্ধুদের রুম</button></div>
+  </section>
+</main>
+
+<div id="hud">
+  <div id="vig"></div>
+  <div id="tags"></div>
+  <div id="score"><div class="t0"><strong>পদ্মা</strong><span id="pips0" class="pips"></span><b id="sc0">০</b></div><div class="mid" id="raidNo"></div><div class="t1"><b id="sc1">০</b><span id="pips1" class="pips"></span><strong>মেঘনা</strong></div></div>
+  <div id="dom" aria-label="দম"><div id="du"></div></div>
+  <div id="grip"><span>ছুটলো</span><div><i id="gripBar"></i></div><span>ধরা</span></div>
+  <div id="call" role="status"></div>
+  <div id="vs"></div>
+  <p id="hint"></p>
+  <div id="zone"></div><div id="stick"><i id="knob"></i></div>
+  <div id="emo"></div>
+  <div id="pads"><button id="btnD" aria-label="ডিফেন্ড"></button><button id="btnA" aria-label="অ্যাটাক"></button></div>
+  <button id="quit" aria-label="খেলা ছাড়ো">✕</button>
+</div>
+
+<main id="report" class="screen">
+  <section class="board wide">
+    <div id="poster"></div>
+    <div class="row"><button id="again" class="btn big gold"><b>আবার খেলি</b></button><button id="share" class="btn big pink"><b>শেয়ার দেই</b></button></div>
+    <div id="stats"></div>
+    <div class="foot"><button id="home2" class="link">‹ শুরুর পাতা</button></div>
+  </section>
+</main>
+
+<dialog id="help"><div class="board">
+  <h2>তিন লাইনে নিয়ম</h2>
+  <ol>
+    <li><b>রেইডার:</b> এক দমে ওদের ঘরে ঢোকো, <em class="a">ছোঁ!</em> চেপে ছোঁও, নিজের ঘরে ফেরো। যত জনরে ছুঁইছ, তত পয়েন্ট।</li>
+    <li><b>ডিফেন্ডার:</b> <em class="d">লাফ</em> দিয়ে হাত এড়াও, সুযোগে <em class="a">ধর!</em> একা ধরলে ছুইট্টা যায়, দুইজনে ধরলে আটকায়।</li>
+    <li><b>বাকিরা:</b> <em class="a">চিল্লা!</em> চাপলে রেইডারের দম বাড়ে। দল পয়েন্ট পাইলে আউট খেলোয়াড় ফেরে।</li>
+  </ol>
+  <p>তিনবার খালি হাতে ফিরলে আউট। পুরা দল আউট হইলে লোনা, বাড়তি ২ পয়েন্ট।</p>
+  <p class="keys">কিবোর্ড: <kbd>W A S D</kbd> দৌড়, <kbd>J</kbd> অ্যাটাক, <kbd>K</kbd> ডিফেন্ড, <kbd>1</kbd>-<kbd>5</kbd> ইমোজি</p>
+  <button id="helpOk" class="btn gold"><b>বুঝছি</b></button>
+</div></dialog>
+<div id="toast" role="status"></div>
+<div id="net"><div>লাইন গেছে, আবার ধরতেছি…</div></div>
+<script>globalThis.HDD_OFFLINE = true</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
