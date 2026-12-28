@@ -21,7 +21,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="manifest" href="app.webmanifest">
 <link rel="preload" href="fonts/galada.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1f2b3d95">
+<link rel="stylesheet" href="style.css?v=73fcf329">
 </head>
 <body data-screen="load">
 <canvas id="stage" aria-hidden="true"></canvas>
@@ -71,7 +71,7 @@
   <div id="score"><div class="t0"><strong data-en="Padma">পদ্মা</strong><span id="pips0" class="pips"></span><b id="sc0">০</b></div><div class="mid" id="raidNo"></div><div class="t1"><b id="sc1">০</b><span id="pips1" class="pips"></span><strong data-en="Meghna">মেঘনা</strong></div></div>
   <div id="dom" aria-label="দম" data-en-label="Breath"><div id="du"></div></div>
   <div id="turns" aria-label="রেইডের পালা" data-en-label="Raid order"></div>
-  <div id="grip"><span data-en="Free">ছুটলো</span><div><i id="gripBar"></i></div><span data-en="Caught">ধরা</span></div>
+  <div id="grip"><span data-en="Free">ছুটলো</span><div><i id="gripBar"></i></div><span data-en="Caught">ধরা</span><b id="gripT"></b></div>
   <div id="call" role="status"></div>
   <div id="vs"></div>
   <p id="hint"></p>
@@ -96,7 +96,7 @@
   <h2 data-en="The rules in five lines">পাঁচ লাইনে নিয়ম</h2>
   <ol>
     <li data-en='<b>Raider:</b> on one breath, enter their half, press <em class="a">Touch!</em> to tag players, and get back home. Each player you touch is a point.'><b>রেইডার:</b> এক দমে ওদের ঘরে ঢোকো, <em class="a">ছোঁ!</em> চেপে ছোঁও, নিজের ঘরে ফেরো। যত জনরে ছুঁইছ, তত পয়েন্ট।</li>
-    <li data-en='<b>Defender:</b> <em class="d">Jump</em> away from the hand, and when you see a chance, <em class="a">Grab!</em> The raider can break free from one player. Two can hold on.'><b>ডিফেন্ডার:</b> <em class="d">লাফ</em> দিয়ে হাত এড়াও, সুযোগে <em class="a">ধর!</em> একা ধরলে ছুইট্টা যায়, দুইজনে ধরলে আটকায়।</li>
+    <li data-en='<b>Defender:</b> <em class="d">Jump</em> away from the hand, and when you see a chance, <em class="a">Grab!</em> The raider can break free from one player. Two can hold on. The last player standing can stop the raider alone by holding for 4 seconds.'><b>ডিফেন্ডার:</b> <em class="d">লাফ</em> দিয়ে হাত এড়াও, সুযোগে <em class="a">ধর!</em> একা ধরলে ছুইট্টা যায়, দুইজনে ধরলে আটকায়। দলের শেষ জন একাই ৪ সেকেন্ড ধইরা রাখলে আটকায়।</li>
     <li data-en='<b>Everyone else:</b> press <em class="a">Shout!</em> to give your raider more breath. When your team scores, players who are out come back.'><b>বাকিরা:</b> <em class="a">চিল্লা!</em> চাপলে রেইডারের দম বাড়ে। দল পয়েন্ট পাইলে আউট খেলোয়াড় ফেরে।</li>
     <li data-en='<b>Raid order:</b> whoever has waited longest raids next. Your team&#39;s line is shown on the left.'><b>রেইডের পালা:</b> যে সবচেয়ে বেশিক্ষণ রেইডে যায় নাই, সে আগে যায়। বামে তোমার দলের লাইনটা দেখা যায়।</li>
     <li data-en='<b>When you are out:</b> first out, first back. If your turn to raid comes while you are out, you get it when you return.'><b>আউট হইলে:</b> যে আগে আউট হইছে, সে আগে ফেরে। তোমার পালা আউট থাকতে আসলে, ফিরলেই পাইবা।</li>
@@ -109,6 +109,6 @@
 <dialog id="panel" aria-labelledby="panelT"><div class="board"><button id="panelX" aria-label="বন্ধ করো" data-en-label="Close">✕</button><div id="panelBody"></div></div></dialog>
 <div id="toast" role="status" popover="manual"></div>
 <div id="net"><div data-en="Connection lost. Trying again…">লাইন গেছে, আবার ধরতেছি…</div></div>
-<script type="module" src="app.js?v=1f2b3d95"></script>
+<script type="module" src="app.js?v=73fcf329"></script>
 </body>
 </html>

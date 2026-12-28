@@ -7,6 +7,7 @@ export const LIMITS = {
   matches: Number(process.env.MATCHES) || 10, // matches running at once (the free server is small; raise it on a paid one)
   rejoin: 60_000,     // a dropped player can come back to a match for this long
   lobbyIdle: 600_000, // lobbies nobody touches are closed, so the server can sleep
+  least: { open: 4, friends: 2 }, // real players needed before a match starts
   patience: 15_000,   // open rooms: wait this long for players who have not pressed Start
 };
 const LETTERS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
@@ -27,6 +28,8 @@ export class Room {
   }
   get players() { return this.slots.filter(Boolean); }
   get playing() { return !!this.sim; }
+  get min() { return this.priv ? LIMITS.least.friends : LIMITS.least.open; }
+  get enough() { return this.players.filter(p => !p.gone).length >= this.min; }
 
   // ---- lobby
   add(p) {
@@ -56,14 +59,14 @@ export class Room {
     this.touched = this.hub.now();
     this.cd = 0;
     const here = this.players, ready = here.filter(p => p.ready).length;
-    if (ready && ready === here.length) this.count(3);
-    this.waitAt = ready && !this.cd && !this.priv ? this.hub.now() + LIMITS.patience : 0;
+    if (this.enough && ready === here.length) this.count(3);
+    this.waitAt = this.enough && ready && !this.cd && !this.priv ? this.hub.now() + LIMITS.patience : 0;
     this.lobby();
   }
   count(n) { this.cd = n; this.cdAt = this.hub.now() + 1000; }
   lobby(only) {
     const slots = this.slots.map(p => p && { name: p.name, look: p.look, ready: p.ready });
-    for (const p of only ? [only] : this.players) p.send({ t: 'lobby', room: this.code, priv: this.priv, slots, you: p.slot, cd: this.cd });
+    for (const p of only ? [only] : this.players) p.send({ t: 'lobby', room: this.code, priv: this.priv, slots, you: p.slot, cd: this.cd, min: this.min });
   }
 
   // ---- match
@@ -136,12 +139,12 @@ export class Room {
   lost(p) {
     p.gone = this.hub.now(); p.ws = null; p.queue = []; p.x = p.z = 0;
     if (this.sim) { const s = this.sim.players[p.slot]; s.auto = true; s.in.x = s.in.z = 0; }
-    else if (p.ready) this.setReady(p, false);
+    else { p.ready = false; this.lobbyChanged(); } // also stops a countdown that no longer has enough players
   }
   back(p, ws) {
     p.ws = ws; p.gone = 0; p.next = -1; p.queue = [];
     p.send({ t: 'hi', token: p.token });
-    this.lobby(p);
+    if (this.sim) this.lobby(p); else this.lobbyChanged();
     if (this.sim && p.sawMatch !== this.matchNo) this.sendStart(p);
     else if (p.missed) p.send(p.missed);
     p.missed = null;
