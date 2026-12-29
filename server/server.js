@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { WebSocketServer } from 'ws';
 import { TICK, LOOKS, EMOJIS, cleanName } from './engine.js';
-import { Hub } from './room.js';
+import { Hub, LIMITS } from './room.js';
 import { ReceiptSigner } from './receipt.js';
 
 const GAME = 'https://hadudu.onrender.com/';
@@ -24,8 +24,8 @@ http.headersTimeout = 10_000; http.requestTimeout = 10_000;
 
 const wss = new WebSocketServer({ noServer: true, maxPayload: 512, perMessageDeflate: false });
 // Render sits behind Cloudflare, which writes this header itself, so a player cannot fake it. (X-Forwarded-For will not do:
-// its last entry is a proxy shared by everybody.) Used only for the limit above; never stored or logged.
-const addressOf = req => (process.env.RENDER && req.headers['cf-connecting-ip']) || req.socket.remoteAddress;
+// its last entry is a proxy shared by everybody.) Used only for the limits and duplicate-session guard; never stored or logged.
+const addressOf = req => (process.env.RENDER && req.headers['cf-connecting-ip']) || req.socket.remoteAddress || '';
 
 http.on('upgrade', (req, socket, head) => {
   socket.on('error', () => {});
@@ -39,42 +39,47 @@ http.on('upgrade', (req, socket, head) => {
 // Everything a player sends is checked here. Anything unexpected is ignored.
 const num = v => typeof v === 'number' && Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0;
 const int = (v, max) => Number.isInteger(v) && v >= 0 && v <= max ? v : -1;
+const cleanDevice = v => typeof v === 'string' && /^[a-zA-Z0-9_-]{8,64}$/.test(v) ? v : '';
 
 function connected(ws, address) {
   perAddress.set(address, (perAddress.get(address) ?? 0) + 1);
   let player = null, tokens = BURST, at = hub.now();
-  ws.alive = true;
+  ws.lastPong = at;
   const hello = setTimeout(() => player || ws.close(4000), 10_000);
-  ws.on('pong', () => { ws.alive = true; });
+  ws.on('pong', () => { ws.lastPong = hub.now(); });
   ws.on('error', () => {});
   ws.on('close', () => {
     clearTimeout(hello);
-    const n = perAddress.get(address) - 1;
-    if (n) perAddress.set(address, n); else perAddress.delete(address);
-    if (player?.ws === ws && player.room) player.room.lost(player);
+    const n = (perAddress.get(address) ?? 1) - 1;
+    if (n > 0) perAddress.set(address, n); else perAddress.delete(address);
+    if (player?.ws === ws) hub.lost(player);
   });
   ws.on('message', (data, binary) => {
     const now = hub.now();
+    ws.lastPong = now; // any incoming frame proves the socket is alive
     tokens = Math.min(BURST, tokens + (now - at) / 1000 * RATE); at = now;
     if (--tokens < 0) return ws.close(4008);
     if (binary) return;
     let m; try { m = JSON.parse(data); } catch { return; }
     if (!m || typeof m !== 'object') return;
-    if (!player?.room) {
+    if (!player?.room && !player?.queued) {
       if (player) return;
       if (m.t === 'join' && ['quick', 'private', 'room'].includes(m.mode)) {
         const name = typeof m.name === 'string' ? cleanName(m.name.slice(0, 60)) : '';
-        player = hub.join(ws, { mode: m.mode, room: typeof m.room === 'string' ? m.room.slice(0, 8).toUpperCase() : '', name: name || 'পালোয়ান', look: Math.max(0, int(m.look, LOOKS - 1)) });
+        player = hub.join(
+          ws,
+          { mode: m.mode, room: typeof m.room === 'string' ? m.room.slice(0, 8).toUpperCase() : '', name: name || 'পালোয়ান', look: Math.max(0, int(m.look, LOOKS - 1)) },
+          { ip: address, deviceId: cleanDevice(m.device) },
+        );
       } else if (m.t === 'back' && typeof m.token === 'string') player = hub.back(ws, m.token);
       return;
     }
     if (player.ws !== ws) return;
-    const room = player.room;
     switch (m.t) {
-      case 'i': { const q = int(m.q, 1e8); if (q >= 0) room.input(player, { q, x: num(m.x), z: num(m.z), a: Math.max(0, int(m.a, 3)), d: Math.max(0, int(m.d, 3)) }); break; }
-      case 'e': { const e = int(m.e, EMOJIS.length - 1); if (e >= 0) room.emoji(player, e); break; }
-      case 'start': room.setReady(player, m.on === true); break;
-      case 'seat': { const s = int(m.s, 7); if (s >= 0) room.seat(player, s); break; }
+      case 'i': { const q = int(m.q, 1e8); if (q >= 0 && player.room) player.room.input(player, { q, x: num(m.x), z: num(m.z), a: Math.max(0, int(m.a, 3)), d: Math.max(0, int(m.d, 3)) }); break; }
+      case 'e': { const e = int(m.e, EMOJIS.length - 1); if (e >= 0 && player.room) player.room.emoji(player, e); break; }
+      case 'start': hub.setReady(player, m.on === true); break;
+      case 'seat': { const s = int(m.s, 7); if (s >= 0 && player.room) player.room.seat(player, s); break; }
       case 'leave': hub.forget(player); ws.close(1000); break;
     }
   });
@@ -87,7 +92,14 @@ setInterval(() => {
   owed = Math.min(owed + (now - last) / 1000, .25); last = now;
   while (owed >= TICK) { owed -= TICK; hub.tick(); }
 }, 15);
-setInterval(() => { for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); } }, 20_000);
+// Fast heartbeat: detect dropped/half-open mobile connections in ~5-10s instead of 20-40s.
+setInterval(() => {
+  const now = hub.now();
+  for (const ws of wss.clients) {
+    if (now - ws.lastPong > LIMITS.pingTimeoutMs) { ws.terminate(); continue; }
+    if (ws.readyState === 1) ws.ping();
+  }
+}, LIMITS.pingMs);
 
 // A new version is going out. Lobbies move over at once; running matches get time to finish.
 // Render waits 30 seconds unless its "shutdown delay" is set higher; keep DRAIN_SECONDS a little below that.
